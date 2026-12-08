@@ -9,5 +9,5 @@ const simulation = new Simulation(terminal);
 
 terminal.open();
 
-// One generation every 100 milliseconds.
+// One generation right away, then one every 100 milliseconds.
 simulation.start(100);

@@ -30,6 +30,7 @@ export class Simulation {
 	private grid: Grid;
 	private seedRegion: Region;
 	private cellsToAdd: number;
+	private generationsMade: number;
 	private timer: ReturnType<typeof setInterval> | undefined;
 
 	/**
@@ -48,30 +49,50 @@ export class Simulation {
 			rows: seedRegionSize
 		};
 		this.cellsToAdd = seedCells;
+		this.generationsMade = 0;
 		this.timer = undefined;
 	}
 
 	/**
-	 * Starts the simulation: every `intervalMs` milliseconds it draws the grid on the display,
-	 * scatters new cells into the seed region, and then advances one generation. The first drawing
-	 * shows the empty grid. Runs until `stop`; does nothing when already running.
+	 * The number of the generation the grid holds, counted from 0 for the empty grid. This is the
+	 * generation the next `step` draws. A display that reads it inside `draw` gets the
+	 * number of the generation it is drawing.
+	 */
+	get generation(): number {
+		return this.generationsMade;
+	}
+
+	/**
+	 * Shows one generation: draws the grid on the display, scatters new cells into the seed region,
+	 * and then advances the grid one generation. The first call draws the empty grid. Works whether
+	 * the simulation is running or stopped.
+	 */
+	step() {
+		this.display.draw(this.grid);
+		this.grid.scatter(this.seedRegion, this.cellsToAdd);
+		this.cellsToAdd = cellsPerGeneration;
+		this.grid.nextGeneration();
+		this.generationsMade += 1;
+	}
+
+	/**
+	 * Starts the simulation: shows a generation right away, then one more every `intervalMs`
+	 * milliseconds. Runs until `stop`; does nothing when already running.
 	 */
 	start(intervalMs: number) {
 		if (this.timer !== undefined) {
 			return;
 		}
 
+		this.step();
 		this.timer = setInterval(() => {
-			this.display.draw(this.grid);
-			this.grid.scatter(this.seedRegion, this.cellsToAdd);
-			this.cellsToAdd = cellsPerGeneration;
-			this.grid.nextGeneration();
+			this.step();
 		}, intervalMs);
 	}
 
 	/**
-	 * Stops the simulation. The display keeps showing the last grid that was drawn, and `start`
-	 * continues from where it stopped.
+	 * Stops the simulation. The display keeps showing the last grid that was drawn, and `start` or
+	 * `step` continues from where it stopped.
 	 */
 	stop() {
 		if (this.timer === undefined) {

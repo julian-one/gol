@@ -1,6 +1,6 @@
 {
 	"name": "@julianone/gol",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Conway's Game of Life, animated in the terminal or on a canvas.",
 	"type": "module",
 	"bin": {
